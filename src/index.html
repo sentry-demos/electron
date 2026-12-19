@@ -32,9 +32,55 @@
       <div class="hero-content">
         <h1>Empower your plants.</h1>
         <p>Keep your houseplants happy.</p>
-        <a href="#" class="btn" onclick="showPage('products');renderProducts();return false;">Browse products</a>
+        <div class="hero-actions">
+          <a href="#" class="btn" onclick="showPage('products');renderProducts();return false;">Browse products</a>
+          <a href="#" id="home-ask-agent" class="btn hero-agent-button sentry-unmask" onclick="openFullView('hero_button');return false;">Ask our plant agent</a>
+        </div>
       </div>
     </section>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       PAGE: AI AGENT
+       The agent conversation, reached from the hero's Ask our plant agent.
+  ═════════════════════════════════════════════════════════════════ -->
+  <div id="page-agent" class="page">
+    <div class="chat-full">
+      <nav class="chat-rail" aria-label="Conversation">
+        <button type="button" id="chat-exit-full" class="chat-rail-button sentry-unmask"
+                onclick="exitFullView()" title="Back to Empower Plant">
+          <span aria-hidden="true">&larr;</span>
+          <span class="chat-rail-label">Store</span>
+        </button>
+        <button type="button" id="chat-new-conversation" class="chat-rail-button sentry-unmask"
+                onclick="newChatConversation()" title="Start a new conversation">
+          <span aria-hidden="true">+</span>
+          <span class="chat-rail-label">New</span>
+        </button>
+      </nav>
+
+      <div class="chat-full-main">
+        <div class="chat-messages chat-full-messages" id="chat-full-messages" style="display:none;"></div>
+
+        <div class="chat-full-intro" id="chat-full-intro">
+          <img src="../assets/empower-agent.png" alt="" class="chat-full-avatar sentry-block" />
+          <p class="chat-full-eyebrow sentry-unmask">Empower Plant assistant</p>
+          <h1 class="chat-full-heading sentry-unmask">Let&rsquo;s find your next plant</h1>
+          <div class="chat-pill-cards" id="chat-full-intro-pills"></div>
+        </div>
+
+        <div class="chat-full-composer">
+          <div class="chat-pills" id="chat-full-pills" style="display:none;"></div>
+          <div class="chat-full-composer-box">
+            <form class="chat-input-form" onsubmit="sendChatMessage(event)">
+              <input id="chat-full-message-input" type="text" placeholder="Ask me anything..."
+                     class="chat-input" oninput="chatInputChanged(event)" onfocus="chatInputFocused()" />
+              <button id="chat-full-send-button" type="submit" class="chat-send-button">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ════════════════════════════════════════════════════════════════
@@ -68,7 +114,7 @@
             </p>
             <p>
               Today, the company employs 170 people (and 852 plants) in San Francisco,
-              New York City, Denver, and Kiev.
+              New York City, Denver, and Kyiv.
             </p>
           </div>
         </div>
@@ -162,7 +208,7 @@
     <div id="body-container">
 
       <!-- Native Crash -->
-      <section class="section-block" id="crashes">
+      <section class="section-block">
         <h2 class="section-heading">Native Crash</h2>
         <ul class="product-grid">
           <li class="product-card" onclick="crashMain()">
@@ -293,6 +339,30 @@
         </ul>
       </section>
 
+      <!-- AI Agent tool failures -->
+      <section class="section-block">
+        <h2 class="section-heading">AI Agent — Tool Failures</h2>
+        <p id="agent-error-status" class="agent-error-status" style="display:none;"></p>
+        <ul class="product-grid">
+          <li class="product-card" onclick="armAgentAdviceError()">
+            <div class="product-card-info">
+              <p class="product-card-category">Agent · Plant Agent</p>
+              <h3 class="product-card-name">Rubber Plant</h3>
+              <p class="product-card-description">Fails the plant advice lookup on the next chat turn — the turn fails visibly and the exception lands in Sentry</p>
+              <button>Arm failure</button>
+            </div>
+          </li>
+          <li class="product-card" onclick="armAgentInfoError()">
+            <div class="product-card-info">
+              <p class="product-card-category">Agent · Plant Expert Agent</p>
+              <h3 class="product-card-name">Peace Lily</h3>
+              <p class="product-card-description">Fails the plant info lookup on the next chat turn — the agent catches it and still answers, so only Sentry shows the failed tool call</p>
+              <button>Arm failure</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
     </div>
   </div>
 
@@ -313,28 +383,6 @@
       </p>
     </div>
   </footer>
-
-  <!-- ── AI Chat Widget ───────────────────────────────────────── -->
-  <div class="chat-widget-container">
-    <div id="chat-window" class="chat-window" style="display:none;">
-      <div class="chat-header">
-        <div class="chat-header-content">
-          <img src="../assets/empower-agent.png" alt="AI Agent" class="chat-header-icon" />
-          <span class="chat-header-title">AI Agent</span>
-        </div>
-        <button class="chat-close-button" onclick="closeChat('click_close_button')">×</button>
-      </div>
-      <div class="chat-messages" id="chat-messages"></div>
-      <form class="chat-input-form" id="chat-input-form" onsubmit="sendChatMessage(event)" style="display:none;">
-        <input id="chat-message-input" type="text" placeholder="Type your answer..."
-               class="chat-input" oninput="chatInputChanged(event)" onfocus="chatInputFocused()" />
-        <button id="chat-send-button" type="submit" class="chat-send-button">Send</button>
-      </form>
-    </div>
-    <button id="chat-widget-button" class="chat-toggle-button" onclick="toggleChat()">
-      <img src="../assets/empower-agent.png" alt="Chat with AI Agent" />
-    </button>
-  </div>
 
   <!-- ── Boot scripts ───────────────────────────────────────────── -->
   <script>

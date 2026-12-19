@@ -186,20 +186,6 @@ input[type=submit].complete-checkout-btn { display: block; width: 100%; font-siz
 .complete-container p { font-size: 1.25rem; margin-bottom: 2rem; color: #555; }
 
 /* ─── Errors page ─────────────────────────────────────────────────── */
-#user-section {
-  background: #fff; border: 1px solid var(--border); border-radius: 0.5rem;
-  padding: 2rem; margin-bottom: 4rem; max-width: 520px;
-}
-#user-section h2 { font-size: 1.563rem; margin-bottom: 1rem; }
-#user-section form { display: flex; gap: 0.5rem; }
-#user-section input {
-  flex: 1; padding: 0.5rem 0.75rem; font-size: 1rem;
-  font-family: 'Poppins', sans-serif; border: 1px solid var(--border);
-  border-radius: 0.25rem; outline: none; transition: border-color 0.15s;
-}
-#user-section input:focus { border-color: var(--dark); }
-#guest-email { font-size: 0.95rem; margin-top: 0.75rem; color: #666; }
-
 .section-block { margin-bottom: 5rem; }
 .section-heading { font-size: 2.441rem; margin-bottom: 2rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--dark); }
 
@@ -214,7 +200,6 @@ input[type=submit].complete-checkout-btn { display: block; width: 100%; font-siz
   transform: translateY(-3px);
   box-shadow: 0 8px 16px rgba(0,0,0,0.1), 0 12px 28px rgba(0,0,0,0.08);
 }
-.product-card-image { width: 100%; height: 200px; object-fit: cover; }
 .product-card-info { padding: 1.25rem 1.5rem 1.5rem; display: flex; flex-direction: column; flex: 1; }
 .product-card-category { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #888; margin-bottom: 0.25rem; }
 .product-card-name { font-size: 1.25rem; margin-bottom: 0.5rem; }
@@ -222,52 +207,6 @@ input[type=submit].complete-checkout-btn { display: block; width: 100%; font-siz
 .product-card button { width: 100%; }
 
 /* ─── AI Chat Widget ─────────────────────────────────────────────── */
-.chat-widget-container {
-  position: fixed; bottom: 20px; right: 20px; z-index: 1000;
-  font-family: 'Poppins', sans-serif;
-}
-
-.chat-toggle-button {
-  position: fixed; bottom: 70px; right: 20px;
-  width: 90px; height: 90px; border-radius: 50%;
-  background-color: var(--dark); border: none; cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  transition: transform 0.2s, box-shadow 0.2s;
-  padding: 12px; z-index: 1001;
-}
-.chat-toggle-button:hover { transform: scale(1.05); box-shadow: 0 6px 16px rgba(0,0,0,0.2); background-color: var(--dark); }
-.chat-toggle-button img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-
-.chat-window {
-  position: fixed; bottom: 180px; right: 20px;
-  width: 380px; height: 550px;
-  background: white; border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-  flex-direction: column; overflow: hidden;
-  animation: chatSlideUp 0.3s ease-out; z-index: 1000;
-}
-
-@keyframes chatSlideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.chat-header {
-  background-color: var(--dark); color: white; padding: 16px;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.chat-header-content { display: flex; align-items: center; gap: 12px; }
-.chat-header-icon { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
-.chat-header-title { font-weight: 600; font-size: 1.25rem; }
-
-.chat-close-button {
-  background: none; border: none; color: white; font-size: 1.75rem;
-  cursor: pointer; padding: 0; margin: 0; line-height: 1;
-  width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
-  transition: opacity 0.2s;
-}
-.chat-close-button:hover { opacity: 0.8; background: none; color: white; }
-
 .chat-messages {
   flex: 1; overflow-y: auto; padding: 20px;
   background-color: #f8f8f8;
@@ -332,10 +271,6 @@ input[type=submit].complete-checkout-btn { display: block; width: 100%; font-siz
 }
 .chat-send-button:hover { background-color: var(--yellow); color: var(--dark); }
 
-@media (max-width: 480px) {
-  .chat-window { width: calc(100vw - 40px); height: calc(100vh - 190px); max-height: 550px; }
-}
-
 /* ─── Responsive ─────────────────────────────────────────────────── */
 @media (max-width: 768px) {
   #top-right-links a { font-size: 0.9rem; padding: 0.4rem; }
@@ -347,5 +282,906 @@ input[type=submit].complete-checkout-btn { display: block; width: 100%; font-siz
   .section-heading { font-size: 1.75rem; }
   #footer {
     clip-path: polygon(0% 25%, 50% 0%, 100% 25%, 100% 100%, 0% 100%);
+  }
+}
+
+/* ─── AI Chat Widget: conversation UI ────────────────────────────── */
+/* Ported from the React app's chatWidget.css (sentry-demos/empower @ 53a2483b).
+   The base styles above cover the message bubbles and the composer; what
+   follows is everything the streaming conversation adds — the per-agent ticker
+   and badges, the structured cards, the suggestion pills and the page layout. */
+
+/* Home hero: the full view's entry point sits beside Browse products. */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hero-content .hero-agent-button {
+  background: #ffffff;
+  color: var(--dark);
+  box-shadow: inset 0 0 0 2px var(--dark);
+}
+
+.hero-content .hero-agent-button:hover {
+  background: var(--yellow);
+  color: var(--dark);
+}
+
+/* Errors page: confirmation that a tool failure is armed for the next turn. */
+.agent-error-status {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+  background: var(--yellow);
+  color: var(--dark);
+  font-size: 0.9rem;
+}
+
+.chat-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 18px;
+  border-bottom-left-radius: 4px;
+  width: fit-content;
+}
+
+.chat-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #002626;
+  animation: chatTyping 1.4s infinite;
+  flex-shrink: 0;
+}
+
+.chat-status-label {
+  font-size: 14px;
+  color: #002626;
+}
+
+/* Which specialist the ticker is waiting on — "Plant Agent · Checking the
+   catalogue…". Set apart from the label so the agent reads as the subject and
+   the label as what it is doing. */
+.chat-status-agent {
+  font-size: 13px;
+  font-weight: 600;
+  color: #002626;
+  flex-shrink: 0;
+}
+
+.chat-status-agent::after {
+  content: '·';
+  margin-left: 6px;
+  font-weight: 400;
+  opacity: 0.45;
+}
+
+/* Persistent attribution on whatever the agent produced. The ticker above is
+   transient — it is cleared the moment the first token or card arrives — so
+   this is what is still in the transcript when the customer scrolls back.
+
+   Its own row in the list rather than a second child of the card's row: see
+   renderAgentBadge for why stacking them inside one row breaks the cart card.
+   The negative margin cancels most of the list's row gap so the badge reads as
+   part of what follows it and not as a message of its own. */
+.chat-agent-row {
+  margin-bottom: -8px;
+}
+
+.chat-full .chat-agent-row {
+  margin-bottom: -12px;
+}
+
+.chat-agent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 6px;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #4a5a5a;
+  /* The badge annotates the message; it should not be the first thing read. */
+  text-transform: uppercase;
+}
+
+.chat-agent-badge-mark {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #6b7f7f;
+  flex-shrink: 0;
+}
+
+/* One colour per agent, matching how the work is split across the three Sentry
+   projects, so "which agent did this" is answerable at a glance. */
+.chat-agent-badge[data-agent='plant'] .chat-agent-badge-mark,
+.chat-status[data-agent='plant'] .chat-status-dot {
+  background-color: #2e7d32;
+}
+
+.chat-agent-badge[data-agent='shopping'] .chat-agent-badge-mark,
+.chat-status[data-agent='shopping'] .chat-status-dot {
+  background-color: #7b5ea7;
+}
+
+.chat-agent-badge[data-agent='plant_expert'] .chat-agent-badge-mark,
+.chat-status[data-agent='plant_expert'] .chat-status-dot {
+  background-color: #b5651d;
+}
+
+.chat-agent-badge[data-agent='manager'] .chat-agent-badge-mark,
+.chat-status[data-agent='manager'] .chat-status-dot {
+  background-color: #002626;
+}
+
+/* Structured cards (products now; cart / checkout next) */
+.chat-widget-card {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 8px;
+  width: 100%;
+}
+
+.chat-widget-empty {
+  font-size: 14px;
+  color: #555;
+  margin: 8px;
+}
+
+.chat-product-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chat-product {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.chat-product + .chat-product {
+  border-top: 1px solid #f0f0f0;
+}
+
+.chat-product-img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.chat-product-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-product-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #002626;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-product-price {
+  font-size: 13px;
+  color: #555;
+}
+
+.chat-product-add {
+  background-color: #002626;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s;
+}
+
+.chat-product-add:hover:not(:disabled) {
+  background-color: #dddc4e;
+  color: #002626;
+}
+
+.chat-product-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Cart card */
+.chat-cart-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-cart-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+}
+
+.chat-cart-item + .chat-cart-item {
+  border-top: 1px solid #f0f0f0;
+}
+
+.chat-cart-line-total {
+  font-size: 14px;
+  font-weight: 500;
+  color: #002626;
+  flex-shrink: 0;
+}
+
+.chat-cart-subtotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 6px 4px;
+  margin-top: 4px;
+  border-top: 1px solid #e0e0e0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #002626;
+}
+
+.chat-cart-promo {
+  font-size: 13px;
+  color: #2f6b4f;
+  padding: 0 6px 6px;
+}
+
+/* Checkout card */
+.chat-checkout-title,
+.chat-confirmation-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #002626;
+  padding: 4px 6px 8px;
+}
+
+.chat-checkout-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 6px;
+}
+
+.chat-checkout-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.chat-checkout-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #777;
+}
+
+.chat-checkout-input {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 13px !important;
+  font-family: 'Poppins', sans-serif;
+  color: #002626;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.chat-checkout-input:focus {
+  outline: none;
+  border-color: #002626;
+}
+
+/* Confirmation card */
+.chat-confirmation {
+  border-color: #a6c8b4;
+  background-color: #f3faf6;
+}
+
+.chat-confirmation-body {
+  font-size: 14px;
+  color: #2f6b4f;
+  margin: 0;
+  padding: 0 6px 6px;
+}
+
+/* Error bubble */
+.chat-error {
+  border-color: #e8a2a2;
+  background-color: #fdf3f3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+}
+
+.chat-error-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #8c2b2b;
+}
+
+.chat-error-message {
+  font-size: 14px;
+  color: #5c2020;
+  margin: 0;
+}
+
+.chat-error-code {
+  font-size: 12px;
+  color: #8c6b6b;
+}
+
+/* Orders card, and the status badge the single-order card shares */
+.chat-orders-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 6px;
+}
+
+.chat-orders-count {
+  font-size: 13px;
+  color: #777;
+}
+
+.chat-orders-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-orders-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 6px;
+}
+
+.chat-orders-item + .chat-orders-item {
+  border-top: 1px solid #f0f0f0;
+}
+
+.chat-orders-top,
+.chat-orders-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chat-orders-top {
+  align-items: center;
+}
+
+.chat-orders-bottom {
+  align-items: flex-end;
+}
+
+.chat-orders-id {
+  font-size: 14px;
+  font-weight: 600;
+  color: #002626;
+}
+
+.chat-orders-date {
+  font-size: 12px;
+  color: #777;
+}
+
+.chat-orders-items {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  font-size: 13px;
+  color: #555;
+  min-width: 0;
+}
+
+.chat-orders-total {
+  font-size: 14px;
+  font-weight: 500;
+  color: #002626;
+  flex-shrink: 0;
+}
+
+.chat-order-status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background-color: #f0f0f0;
+  color: #555;
+}
+
+.chat-order-status[data-status='processing'] {
+  background-color: #fdf6d8;
+  color: #7a5d00;
+}
+
+.chat-order-status[data-status='shipped'] {
+  background-color: #e5eefb;
+  color: #24508f;
+}
+
+.chat-order-status[data-status='delivered'] {
+  background-color: #e3f3ea;
+  color: #2f6b4f;
+}
+
+.chat-order-status[data-status='cancel_requested'] {
+  background-color: #fdeedd;
+  color: #8a4b0f;
+}
+
+.chat-order-status[data-status='cancelled'] {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+/* Suggestion pills */
+.chat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px 0;
+  background: white;
+}
+
+.chat-pill {
+  background: #ffffff;
+  color: #002626;
+  border: 1px solid #002626;
+  border-radius: 16px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-family: 'Poppins', sans-serif;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+  margin: 0;
+}
+
+.chat-pill:hover:not(:disabled) {
+  background-color: #dddc4e;
+  border-color: #dddc4e;
+}
+
+.chat-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Full-page conversation view
+   ========================================================================== */
+
+/* The page itself fills exactly the viewport below the nav, so .chat-full can
+   take 100% of it: .page's generic 4rem top padding is shorter than the nav,
+   and its min-height: 100vh would add that padding on top. */
+#page-agent.page--active {
+  padding-top: var(--nav-height, 77px);
+  height: 100vh;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+/* Set on <body> while the agent page is up. The footer lives outside the
+   routed pages, so switching to #page-agent does not remove it, and its
+   newsletter signup would read as a second call to action under the composer.
+   React does the same with the same body class. */
+body.agent-full-view #footer {
+  display: none;
+}
+
+.chat-full {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  /* A definite height, not min-height: the transcript below is a flex child
+     that needs a bounded parent to scroll inside. With min-height it grew
+     instead, so every new message scrolled the whole page and dragged the
+     composer down past the site footer.
+     The footer is hidden in this view, so the conversation takes the rest of
+     the viewport below the site header. */
+  height: 100%;
+  /* The same 1200px column as the nav and every other page's #body-container,
+     so the rail lines up under the logo instead of hugging the window edge on
+     a wide screen. React gets this for free by rendering inside
+     #body-container; that element's vertical padding would break the fixed
+     height here, so the column is set directly. */
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+  text-align: left;
+}
+
+/* Sidebar. Holds the way back to the store, which is the one thing the
+   full view must always offer — it replaces the whole home page. */
+.chat-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 12px 8px;
+  background: #ffffff;
+  border: 1px solid #e6e6e6;
+  border-radius: 16px;
+  height: fit-content;
+}
+
+.chat-rail-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 64px;
+  padding: 10px 4px;
+  background: #ffffff;
+  color: #002626;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  margin: 0;
+  transition: background-color 0.2s;
+}
+
+.chat-rail-button:hover {
+  background-color: #dddc4e;
+  color: #002626;
+}
+
+.chat-rail-label {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.chat-full-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Empty state, before the customer has said anything. */
+.chat-full-intro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 24px 0;
+  overflow-y: auto;
+}
+
+.chat-full-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ffffff;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 1px solid #e6e6e6;
+}
+
+.chat-full-eyebrow {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: #5a6a6a;
+}
+
+.chat-full-heading {
+  margin: 0 0 12px;
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 600;
+  color: #002626;
+}
+
+/* Starter tiles — the same pills, given room to explain themselves. */
+.chat-pill-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 780px;
+  margin-top: 8px;
+}
+
+.chat-pill-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 18px;
+  background: #ffffff;
+  color: #002626;
+  border: 1px solid #e6e6e6;
+  border-radius: 16px;
+  cursor: pointer;
+  margin: 0;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.chat-pill-card:hover:not(:disabled) {
+  border-color: #002626;
+  background: #ffffff;
+  color: #002626;
+  transform: translateY(-2px);
+}
+
+.chat-pill-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chat-pill-card-label {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chat-pill-card-blurb {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #5a6a6a;
+}
+
+/* Transcript. min-height:0 lets this shrink below its content so overflow-y
+   actually engages — without it a flex child refuses to go under its
+   intrinsic height and the scroll lands on the page instead. */
+.chat-full-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: transparent;
+  padding: 8px 0;
+  gap: 16px;
+}
+
+.chat-full .chat-full-messages .message-bubble {
+  max-width: 68%;
+  font-size: 16px;
+  padding: 14px 18px;
+}
+
+/* Composer, pinned to the bottom of the column in both states. The bottom
+   margin keeps the Send button clear of Sentry's fixed "Report a Bug" widget,
+   which floats in the same bottom-right corner.
+   The wrapper itself is unstyled: only the input row below is framed, so the
+   pills above it are not boxed inside a second panel. */
+.chat-full-composer {
+  margin-bottom: 56px;
+}
+
+.chat-full-composer-box {
+  background: #ffffff;
+  border: 1px solid #e6e6e6;
+  border-radius: 20px;
+  padding: 8px;
+}
+
+.chat-full .chat-pills {
+  background: transparent;
+  padding: 8px 12px 4px;
+}
+
+.chat-full .chat-pill {
+  font-size: 14px;
+  padding: 9px 16px;
+  border-radius: 20px;
+}
+
+.chat-full .chat-input-form {
+  border-top: none;
+  padding: 8px 8px 0;
+  gap: 12px;
+}
+
+.chat-full .chat-input {
+  height: 52px;
+  font-size: 16px !important;
+  border-radius: 26px;
+  padding: 0 20px;
+}
+
+.chat-full .chat-send-button {
+  height: 52px;
+  border-radius: 26px;
+  padding: 0 28px;
+  font-size: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   Cards, given the room of a full page. The base card styles above are the
+   compact layout; these widen it.
+   -------------------------------------------------------------------------- */
+
+.chat-full .chat-widget-card {
+  padding: 16px;
+  border-radius: 16px;
+  border-color: #e6e6e6;
+}
+
+/* The product grid needs no wrapper of its own here — each tile is already a
+   card, so the outer panel only drew a box around boxes. */
+.chat-full .chat-products-card {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+/* Products become a real grid: image on top, details beneath. */
+.chat-full .chat-product-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.chat-full .chat-product {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #ececec;
+  border-radius: 14px;
+}
+
+/* The compact layout separates rows with a top border; in a grid that draws
+   lines between unrelated columns. */
+.chat-full .chat-product + .chat-product {
+  border-top: 1px solid #ececec;
+}
+
+.chat-full .chat-product-img {
+  width: 100%;
+  height: 132px;
+  border-radius: 10px;
+}
+
+.chat-full .chat-product-title {
+  font-size: 15px;
+  white-space: normal;
+}
+
+.chat-full .chat-product-price {
+  font-size: 14px;
+}
+
+.chat-full .chat-product-add {
+  width: 100%;
+  padding: 9px 14px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+/* Cart: bigger thumbnails and breathing room per line. */
+.chat-full .chat-cart-item {
+  gap: 16px;
+  padding: 12px 6px;
+}
+
+.chat-full .chat-cart-item .chat-product-img {
+  width: 64px;
+  height: 64px;
+}
+
+.chat-full .chat-cart-line-total,
+.chat-full .chat-cart-subtotal {
+  font-size: 17px;
+}
+
+/* Checkout: three columns instead of two, and inputs sized for a real form. */
+.chat-full .chat-checkout-fields {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.chat-full .chat-checkout-input {
+  font-size: 15px !important;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.chat-full .chat-checkout-label {
+  font-size: 12px;
+}
+
+.chat-full .chat-checkout-title,
+.chat-full .chat-confirmation-title {
+  font-size: 18px;
+}
+
+/* Orders: each order its own tile, two to a row where there is room. */
+.chat-full .chat-orders-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  padding: 4px 0 0;
+}
+
+.chat-full .chat-orders-item {
+  padding: 14px;
+  border: 1px solid #ececec;
+  border-radius: 12px;
+}
+
+.chat-full .chat-orders-item + .chat-orders-item {
+  border-top: 1px solid #ececec;
+}
+
+.chat-full .chat-orders-id,
+.chat-full .chat-orders-total {
+  font-size: 15px;
+}
+
+.chat-full .chat-orders-items {
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .chat-full {
+    flex-direction: column;
+    padding: 16px 12px;
+  }
+
+  .chat-rail {
+    flex-direction: row;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .chat-full-heading {
+    font-size: 26px;
+  }
+
+  .chat-full .chat-full-messages .message-bubble {
+    max-width: 85%;
   }
 }
